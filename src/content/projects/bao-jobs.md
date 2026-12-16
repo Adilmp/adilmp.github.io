@@ -1,16 +1,16 @@
 ---
 title: "Bao Jobs"
 shortName: bao
-tagline: "A live job platform that only shows roles open where you live."
+tagline: "A live AI job platform: jobs open where you live, CV tailoring that cannot invent facts, and auto-filled applications."
 role: "Built and run solo: collectors, database, product and site."
-summary: "I found that 85% of “remote” jobs on Bao had country restrictions. I built a filter that only shows roles open where you live."
-highlight: "Solo product · 790k+ listings"
+summary: "A live AI job platform I built and run solo. It shows only jobs open where you live, tailors your CV without inventing facts, and Speedrun fills up to 20 applications through a Chrome extension."
+highlight: "790k+ jobs · 28k companies · solo"
 tier: overview
 order: 1
 visibility: private
 status: shipped
 period: "Since November 2026"
-stack: ["Python", "PostgreSQL", "Next.js", "asyncio", "LLM APIs"]
+stack: ["Python", "PostgreSQL", "Next.js", "asyncio", "LLM APIs", "Chrome extension", "Whisper"]
 links:
   - label: "Live site"
     url: https://baojobs.pro
@@ -22,6 +22,8 @@ A job marked remote often limits which countries can apply. I found that 85% of 
 
 ## What I built
 
-Async Python collectors keep 790k+ live jobs from 28k companies fresh in PostgreSQL. Bao asks where you live and shows only the jobs open there. Those counts are a snapshot from my CV.
-
-It also tailors a CV with open-weight models on Groq and Cloudflare, with a fallback chain and spend logging. A server-side check blocks anything that is not in the real CV. Speedrun fills up to 20 tailored applications through a Chrome extension, and voice interview practice uses Whisper.
+- **Live jobs.** Async Python collectors keep 790k+ live jobs from 28k companies fresh in PostgreSQL. Those counts are a snapshot from my CV.
+- **Jobs open where you live.** Bao asks where you live and shows only the jobs open there.
+- **CV tailoring that cannot invent facts.** An LLM tailors your CV for each job. A server-side check blocks anything that is not in your real CV. It runs on open-weight models through Groq and Cloudflare, with a fallback chain and spend logging.
+- **Speedrun.** A Chrome extension fills up to 20 tailored applications for you.
+- **Interview practice.** Voice interview practice uses Whisper.
