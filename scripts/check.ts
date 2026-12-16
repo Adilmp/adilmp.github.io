@@ -1,7 +1,7 @@
 // `npm run check`: the portfolio's own test suite.
 //
 // 1. Every project file matches the schema.
-// 2. Content rules hold (flagship entries are complete, copy is clean, diagrams do not lie).
+// 2. Content rules hold (every entry has a role, link and story, flagship entries are complete, copy is clean, diagrams do not lie).
 // 3. Every receipt is real: the cited file, at the pinned commit, contains the cited text.
 //
 // A number on this site that is not in the repo it cites fails the build.
@@ -40,13 +40,16 @@ for (const { id, data: p, body } of entries) {
   if (orders.has(p.order)) bad(id, `order ${p.order} is used twice`);
   orders.add(p.order);
 
-  if (p.tier === 'archive') {
-    if (!p.archive) bad(id, 'archive entries need an `archive: { kind, blurb }` block');
-    if (!p.repos.length && !p.links.length) bad(id, 'archive entries need a repo or a link');
-    continue;
+  // Every project has a card on the homepage and a page with a story.
+  if (!p.role) bad(id, 'needs a `role` line: what you did on it (shown on the project page)');
+  if (!p.links.length) bad(id, 'needs at least one link (the first one is the homepage button)');
+  if (!body.trim()) bad(id, 'needs a markdown body (the story)');
+  for (const r of p.repos) {
+    if (r.visibility === 'public' && !r.ref) bad(id, `public repo ${r.name} needs a pinned 40-character \`ref\` so receipts are permalinks`);
   }
 
-  if (!p.role) bad(id, 'flagship entries need a `role` line: what you did on it (shown on the project card)');
+  if (p.tier === 'overview') continue;
+
   if (!p.shortName) bad(id, 'flagship entries need a `shortName` (up to 11 characters)');
   if (p.headline.length < 3) bad(id, `needs 3 or 4 headline metrics, has ${p.headline.length}`);
   if (p.assertions.length < 5) bad(id, `needs at least 5 assertions, has ${p.assertions.length}`);
@@ -57,7 +60,6 @@ for (const { id, data: p, body } of entries) {
   if (p.decisions.length < 2) bad(id, `needs at least 2 decisions, has ${p.decisions.length}`);
   if (p.charts.length < 1) bad(id, 'needs at least 1 chart');
   if (!p.diagram) bad(id, 'needs an architecture diagram with at least one trace');
-  if (!body.trim()) bad(id, 'needs a markdown body (the story)');
   const nHead = p.assertions.filter((a) => a.headline).length;
   if (nHead < 1 || nHead > 2) bad(id, `mark 1 or 2 assertions \`headline: true\` for the hero run (it has ${nHead})`);
 
@@ -65,9 +67,6 @@ for (const { id, data: p, body } of entries) {
     if (a.headline && !a.short) bad(`${id} assertions[${i}]`, 'headline assertions need a `short` line for the hero terminal');
   });
 
-  for (const r of p.repos) {
-    if (r.visibility === 'public' && !r.ref) bad(id, `public repo ${r.name} needs a pinned 40-character \`ref\` so receipts are permalinks`);
-  }
   if (p.diagram) for (const msg of diagramProblems(p.diagram)) bad(`${id} diagram`, msg);
 
   p.charts.forEach((c, i) => {
@@ -95,23 +94,6 @@ for (const { id, data: p, body } of entries) {
       });
     }
   });
-}
-
-// The four results on the first screen must point at real headline tiles.
-if (site.heroResults.length !== 4) bad('site.ts', `heroResults must list exactly 4 results (has ${site.heroResults.length})`);
-for (const r of site.heroResults) {
-  const e = entries.find((x) => x.id === r.project);
-  if (!e) bad('site.ts', `heroResults names project "${r.project}", which does not exist`);
-  else if (!e.data.headline[r.tile]) bad('site.ts', `heroResults: ${r.project} has no headline tile ${r.tile}`);
-}
-
-// Each first-screen finding must sit on a real headline tile and contain that tile's number verbatim.
-if (site.heroFindings.length < 1 || site.heroFindings.length > 4) bad('site.ts', 'heroFindings must list 1 to 4 findings');
-for (const f of site.heroFindings) {
-  const tile = entries.find((x) => x.id === f.project)?.data.headline[f.tile];
-  if (!tile) bad('site.ts', `heroFindings: ${f.project} has no headline tile ${f.tile}`);
-  else if (!f.text.includes(tile.value)) bad('site.ts', `heroFindings: text for ${f.project} must contain "${tile.value}"`);
-  if (f.text.includes('\u2014')) bad('site.ts', `heroFindings: no em dashes in ${f.project} text`);
 }
 
 // The CV behind the download button must exist and really be a PDF.
@@ -202,7 +184,7 @@ for (const e of flagship) {
   const t = projectTally(e.data);
   console.log(`  ${e.id.padEnd(28)} ${String(t.total).padStart(2)} assertions  ${t.pass} pass · ${t.fail} fail · ${t.inconclusive} inconclusive   ${e.data.failures.length} failures  ${e.data.charts.length} charts`);
 }
-console.log(`  ${entries.length - flagship.length} early-work entries`);
+console.log(`  ${entries.length - flagship.length} overview entries`);
 console.log(`  receipts verified: ${verified}/${jobs.length} across ${uniqueUrls.length} pinned files`);
 for (const w of warnings) console.log(`  ! ${w}`);
 if (errors.length) {

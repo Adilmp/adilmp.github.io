@@ -1,0 +1,213 @@
+---
+import '../styles/work.css';
+import { getProjects } from '../lib/projects.ts';
+import type { ProjectEntry } from '../lib/schema.ts';
+import { url } from '../lib/url.ts';
+
+const entries = await getProjects();
+const projects = entries.filter((e) => e.data.order >= 1 && e.data.order <= 7).slice(0, 7);
+
+// Access `highlight` safely so typechecking works before/after schema updates.
+const highlightOf = (data: ProjectEntry['data']): string =>
+  (data as ProjectEntry['data'] & { highlight?: string }).highlight ?? '';
+
+const toggleLabelOf = (index: number): string => {
+  if (index === 0) return 'Try filter';
+  if (index === 1) return 'Try query';
+  if (index === 2) return 'Results';
+  return 'Details';
+};
+
+const bookmindResults = [
+  { label: 'Keyword (BM25)', pct: 92, hybrid: false },
+  { label: 'Embeddings', pct: 89, hybrid: false },
+  { label: 'Hybrid', pct: 95, hybrid: true },
+] as const;
+---
+
+<section id="work" class="wrap" aria-labelledby="work-heading">
+  <div class="work-head">
+    <h2 id="work-heading" class="section-title">Selected work</h2>
+    {
+      projects.length > 3 && (
+        <a class="work-jump" href="#more-projects">
+          <span>4 more projects</span>
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M8 1v13M2 8l6 6 6-6" />
+          </svg>
+        </a>
+      )
+    }
+  </div>
+
+  <ol class="work-list">
+    {
+      projects.map((entry, i) => {
+        const { title, summary, stack, links } = entry.data;
+        const tech = stack.slice(0, 3).join(' · ');
+        const highlight = highlightOf(entry.data);
+        const primaryLink = links[0];
+        const isCompact = i > 2;
+        const toggleLabel = toggleLabelOf(i);
+        const detailId = `work-detail-${entry.id}`;
+        const projectHref = url(`/projects/${entry.id}/`);
+        const iconSrc = url(`/icons/${entry.id}.svg`);
+
+        return (
+          <li class="work-item" id={i === 3 ? 'more-projects' : undefined}>
+            <article class:list={['work-row', { 'is-compact': isCompact }]} id={entry.id}>
+              <img class="work-icon" src={iconSrc} alt="" width={isCompact ? 38 : 56} height={isCompact ? 38 : 56} loading="lazy" decoding="async" />
+
+              <div class="work-body">
+                <h3 class="work-title">
+                  <a href={projectHref}>{title}</a>
+                </h3>
+                {!isCompact ? (
+                  <>
+                    <p class="work-summary">{summary}</p>
+                    {tech && <span class="work-tech">{tech}</span>}
+                  </>
+                ) : (
+                  highlight && <span class="work-stat">{highlight}</span>
+                )}
+              </div>
+
+              <div class="work-links">
+                {primaryLink && (
+                  <a class="work-ext" href={primaryLink.url} target="_blank" rel="noopener noreferrer">
+                    <span>{primaryLink.label}</span>
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                      <path d="M3 13 13 3M4 3h9v9" />
+                    </svg>
+                  </a>
+                )}
+                <button
+                  type="button"
+                  class="work-toggle"
+                  data-work-toggle
+                  aria-label={`${toggleLabel} for ${title}`}
+                  aria-expanded="false"
+                  aria-controls={detailId}
+                >
+                  <span>{toggleLabel}</span>
+                  <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <path d="M2 8h12M8 2v12" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="work-expanded" id={detailId} hidden>
+                {isCompact ? (
+                  <>
+                    <p class="work-detail-copy">{summary}</p>
+                    <div class="work-detail-meta">
+                      {tech && <span class="work-tech">{tech}</span>}
+                      <a class="work-case-link" href={projectHref}>Read case study →</a>
+                    </div>
+                  </>
+                ) : (
+                  <div class="work-detail-meta">
+                    {highlight && <span class="work-detail-highlight">{highlight}</span>}
+                    <a class="work-case-link" href={projectHref}>Read case study →</a>
+                  </div>
+                )}
+
+                {i === 0 && (
+                  <div class="work-demo" data-bao-demo>
+                    <div class="work-demo-top">
+                      <b>Sample remote jobs</b>
+                      <button type="button" class="work-demo-btn" data-bao-filter aria-pressed="false">
+                        Open to Pakistan
+                      </button>
+                    </div>
+                    <div class="work-samples">
+                      <div class="work-sample-row" data-bao-row data-eligible="false">
+                        <span>ML Engineer</span>
+                        <small>US only</small>
+                      </div>
+                      <div class="work-sample-row" data-bao-row data-eligible="true">
+                        <span>Data Engineer</span>
+                        <small>Worldwide</small>
+                      </div>
+                      <div class="work-sample-row" data-bao-row data-eligible="true">
+                        <span>AI Engineer</span>
+                        <small>Pakistan &amp; UAE</small>
+                      </div>
+                    </div>
+                    <span class="work-note" data-bao-note aria-live="polite">
+                      Showing all three examples. Select the filter to check eligibility.
+                    </span>
+                  </div>
+                )}
+
+                {i === 1 && (
+                  <div class="work-demo" data-sql-demo>
+                    <div class="work-demo-top">
+                      <b>Example question</b>
+                      <div class="work-sql-options" role="group" aria-label="Question language">
+                        <button type="button" class="work-sql-btn" data-sql-lang="en" aria-pressed="true">
+                          English
+                        </button>
+                        <button type="button" class="work-sql-btn" data-sql-lang="ur" lang="ur" aria-pressed="false">
+                          اردو
+                        </button>
+                        <button type="button" class="work-sql-btn" data-sql-lang="ar" lang="ar" aria-pressed="false">
+                          العربية
+                        </button>
+                      </div>
+                    </div>
+                    <div class="work-sample-q" data-sql-question aria-live="polite" lang="en" dir="ltr">
+                      How many shipments were delivered?
+                    </div>
+                    <noscript>
+                      <div class="work-sample-q" lang="ur" dir="rtl">
+                        کتنی کھیپیں پہنچائی گئیں؟
+                      </div>
+                      <div class="work-sample-q" lang="ar" dir="rtl">
+                        كم عدد الشحنات التي تم تسليمها؟
+                      </div>
+                    </noscript>
+                    <code>SELECT COUNT(*) FROM shipments WHERE status = 'delivered';</code>
+                    <span class="work-note">Illustrative query · Same request in three languages.</span>
+                  </div>
+                )}
+
+                {i === 2 && (
+                  <div class="work-demo">
+                    {bookmindResults.map((row) => (
+                      <div class:list={['work-book-row', { 'is-hybrid': row.hybrid }]}>
+                        <span>{row.label}</span>
+                        <div class="work-book-track" aria-hidden="true">
+                          <div class="work-book-bar" style={`width: ${row.pct}%`} />
+                        </div>
+                        <b>{row.pct}%</b>
+                      </div>
+                    ))}
+                    <span class="work-note">Top 5 results (Recall@5): right chapter in 36/38 answerable questions.</span>
+                  </div>
+                )}
+              </div>
+            </article>
+          </li>
+        );
+      })
+    }
+  </ol>
+
+  <noscript>
+    <style>
+      #work [data-work-toggle],
+      #work [data-bao-filter],
+      #work .work-sql-options {
+        display: none !important;
+      }
+      #work .work-expanded[hidden] {
+        display: block !important;
+      }
+    </style>
+  </noscript>
+</section>
+
+<script>
+  import '../scripts/examples.ts';
+</script>

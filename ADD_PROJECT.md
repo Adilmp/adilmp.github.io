@@ -6,26 +6,25 @@ This is the playbook for adding a project to the portfolio. It is written for yo
 
 ## What you get for free
 
-Adding one file under `src/content/projects/` updates all of this automatically:
+Adding one file under `src/content/projects/` feeds these from the content:
 
-| Where | What changes |
+| Where | What it uses |
 |---|---|
-| Projects section | a new card with its diagram as the picture, a stat burst, the role line and a verdict bar |
-| "How I check my work" | its squares and the totals join the scoreboard |
-| What went wrong | its failures join the filterable list |
-| Ask my work | its assertions, failures, decisions and story become searchable |
-| Share card | `/og/<slug>.png` is generated with its verdict squares |
-| Sitemap | the page is listed |
+| Homepage | `title`, `summary`, the first three `stack` tags, the first entry in `links`, and `highlight` |
+| Project page | the role line and the story; flagships add results, diagram, charts and failures |
+| Ask my work | the summary, the story and, for flagships, assertions, failures and decisions |
 
 ## Two kinds of entry
 
-**Archive** (a line in "Earlier work"): one command, no verdicts. Use it for small or older projects.
+Every entry needs a `title`, `tagline`, `role`, `summary`, `highlight` (one short result, e.g. "95% Recall@5"), a unique `order`, at least one link and a markdown story.
+
+**Overview** (a card and a short story page): for work without a full case study.
 
 ```bash
-npm run new-project -- sarcasm-detection --repo Adilmp/SarcasmDetection --tier archive
+npm run new-project -- my-project --repo Adilmp/my-project --tier overview
 ```
 
-It writes a complete entry from the repo's description, language and topics. Read it, tighten the blurb, run `npm run check`. If the repo has no description the file contains a `TODO` that blocks the check until you write one.
+It writes a short entry that fails `npm run check` until you fill in the `TODO` lines. Write the story only from what the repo, its docs or your CV say. Private repos get no `repos:` receipts, and empty links are left out.
 
 **Flagship** (a full case study with assertions, a trace diagram, charts and a failure list):
 
@@ -39,8 +38,8 @@ It pins the repo's current commit, writes a skeleton that **fails `npm run check
 
 Work through the file top to bottom. `npm run check` tells you what is still missing.
 
-1. **Role (one line).** What you did on it, in plain words: "Built end to end: ingestion, Spark jobs, warehouse, tests and CI." It is shown on the project card and at the top of the page, and a hiring manager reads it first. Say only what is true, and be precise when the work was shared (for example a team project).
-2. **Headline (3 or 4 tiles).** The numbers someone should remember. The first tile is the stat burst on the project card. Each tile has a `receipt`.
+1. **Role (one line).** What you did on it, in plain words: "Built end to end: ingestion, Spark jobs, warehouse, tests and CI." It is shown at the top of the page, and a hiring manager reads it first. Say only what is true, and be precise when the work was shared (for example a team project).
+2. **Headline (3 or 4 tiles).** The numbers someone should remember. Each tile has a `receipt`.
 3. **Test results (5 or more; the field is called `assertions`).** A claim a sceptic could test, the bar it was held to (`expected`, optional), what you measured (`actual`), and a status:
    - `pass`: the claim holds in the data
    - `fail`: a weakness you measured and are publishing
@@ -49,7 +48,7 @@ Work through the file top to bottom. `npm run check` tells you what is still mis
 4. **Failures (2 or more).** Title, how it surfaced, what you did, and the outcome: `fixed`, `accepted` (a documented risk) or `open`. These are the most useful part of a case study. Look in the repo for `DECISIONS`, `SECURITY`, postmortem notes and commit messages that say "fix".
 5. **Decisions (2 or more).** Choices you would defend, each with the reason.
 6. **Diagram.** Up to 12 nodes on a 5 by 3 grid (`col` 0 to 4, `row` 0 to 2), edges between them, and traces. A trace is a path of node ids; **every step must be a real edge**. A trace of kind `blocked` must end on a node of kind `blocked`: use it for the request you attack the system with. Labels are at most 21 characters and subtitles at most 30, or they will not fit their box; `check` measures this. Draw the diagram from the code, not from the README's marketing.
-7. **Charts (1 or more).** The first chart in the list is also the picture on the project card (a small version with its conclusion underneath), so put the one that best shows your result first. `bars`, `grouped`, `reliability` or `stack`. The `takeaway` is the headline, written as a conclusion ("Prepaid orders are cancelled almost 8 times as often as cash on delivery"). Put the real numbers in `bars`/`groups`/`points`/`rows` and cite the table they came from.
+7. **Charts (1 or more).** Put the one that best shows your result first. `bars`, `grouped`, `reliability` or `stack`. The `takeaway` is the headline, written as a conclusion ("Prepaid orders are cancelled almost 8 times as often as cash on delivery"). Put the real numbers in `bars`/`groups`/`points`/`rows` and cite the table they came from.
 8. **Story (the markdown body).** Four `##` sections: The problem, What I built, How I tested it, What I would do next. Short, specific, first person.
 
 ### Writing a receipt
@@ -62,13 +61,13 @@ receipt: { repo: my-project, path: README.md, find: "| Rows read | **584,524**" 
 - `path` is relative to the repo root.
 - `find` is text copied **verbatim** from the file (a string, or a list where all must appear). Copy a whole table row rather than a lone number so the receipt cannot match by accident. Avoid text that wraps across a line break.
 - Public repos need a pinned `ref` (the scaffolder sets it). Receipts link to `blob/<ref>/<path>`, so they stay valid when the repo moves on.
-- Private repos cannot have receipts verified. Prefer an archive entry, or make the numbers public first.
+- Private repos cannot have receipts verified. Prefer an overview entry, or make the numbers public first.
 
 If the repo has moved on and you want to refresh the numbers, run `npm run drift` to see which repos are ahead of their pin, update the `ref`, and re-run `npm run check` to see which numbers changed.
 
-## The first screen
+## The homepage
 
-The four results in the splash panel on the home page are chosen in `src/data/site.ts` (`heroResults`: a project and one of its headline tiles). To feature a new project's number, point one entry at it. The number, label and receipt come from the project file, so they cannot drift. `npm run check` fails if an entry points at something that does not exist.
+Each project's row is read straight from its file: `title`, `summary`, the first three `stack` tags, `links[0]` (label and URL) and `highlight`. A highlight has no receipt of its own, so make sure the story, a headline tile or your CV backs it. `tests/content.test.ts` holds the approved copy for the current projects: when you add a project or change that copy on purpose, update the `HOMEPAGE` table there.
 
 ## The CV
 

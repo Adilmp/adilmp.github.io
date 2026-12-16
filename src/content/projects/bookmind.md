@@ -1,18 +1,21 @@
 ---
-title: BookMind
+title: "BookMind"
 shortName: bookmind
 tagline: RAG over a book where every answer sentence is checked against its evidence.
 role: "Built end to end: retrieval, answers, the answer checker and the evaluations."
-summary: Ask a book questions and get answers grounded in cited passages. Retrieval is built from scratch (hand-written BM25, fused with embeddings), and a sentence-level checker labels each claim supported, weak or unsupported. A small evaluation harness measures all of it.
+summary: "I combined keyword search and embeddings to answer questions with citations. The right chapter appeared in the top five results for 36 of 38 questions."
+highlight: "95% Recall@5"
 tier: flagship
-order: 2
+order: 3
 status: shipped
-stack: [Python, FastAPI, Streamlit, BM25, nomic-embed-text, Ollama, Claude API, Docker]
+stack: ["Python", "BM25", "Ollama", "FastAPI", "Streamlit", "nomic-embed-text", "Claude API", "Docker"]
 repos:
   - name: bookmind
     ref: bb8f37f9a53e3d103305303ca3a7bf7b1f7839bc
     role: primary
 links:
+  - label: "Code"
+    url: https://github.com/Adilmp/bookmind
   - label: Evaluation results
     url: https://github.com/Adilmp/bookmind/blob/bb8f37f9a53e3d103305303ca3a7bf7b1f7839bc/README.md#evaluation-results
 headline:

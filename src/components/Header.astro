@@ -1,29 +1,26 @@
 ---
 import { site } from '../data/site.ts';
 import { url } from '../lib/url.ts';
+import Logo from './Logo.astro';
+import Arrow from './Arrow.astro';
 ---
-
-<header class="site-header">
-  <div class="wrap bar">
-    <a class="brand" href={url('/')} aria-label={`${site.name}, home`}>
-      <span class="brand-mark" aria-hidden="true">AP</span>
-      <span>{site.name}</span>
+<header class="masthead">
+  <nav class="wrap" aria-label="Main">
+    <a class="brand" href={url('/')} aria-label="Adil Pervez home"><Logo /></a>
+    <a href={url('/#work')}>Work</a>
+    <a href={url('/#experience')}>Experience</a>
+    <a class="social" href={site.linkedin}>LinkedIn <Arrow /></a>
+    <a class="cv" href={url(site.cv)} aria-label="View my CV (PDF)">
+      <svg aria-hidden="true" width="16" height="18" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+        <path d="M2 1h9l5 5v13H2zM10 1v6h6M5 11h8M5 15h6"/>
+      </svg>
+      <span>View <b>CV</b></span>
     </a>
-    <nav aria-label="Primary">
-      <a href={url('/#projects')}>Projects</a>
-      <a href={url('/#went-wrong')}>What went wrong</a>
-      <a href={url('/#ask')}>Ask</a>
-      <a href={url('/#earlier')}>Earlier work</a>
-      <a href={url('/#about')}>About</a>
-    </nav>
-    <div class="bar-actions">
-      <a class="btn btn-sm" href={site.github} rel="me noopener">GitHub ↗</a>
-      <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch between light and dark" title="Switch between light and dark">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true">
-          <circle cx="12" cy="12" r="8"></circle>
-          <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"></path>
-        </svg>
-      </button>
-    </div>
-  </div>
+    <button id="theme-toggle" aria-label="Night mode" title="Night mode" aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+        <path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/>
+        <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g>
+      </svg>
+    </button>
+  </nav>
 </header>

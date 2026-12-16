@@ -14,10 +14,24 @@ import { suiteTally } from '../src/lib/verdict.ts';
 const entries = loadProjects();
 const flagship = entries.filter((e) => e.data.tier === 'flagship');
 
+// The approved homepage copy, in homepage order: id, title, summary, first three tags, first link, highlight.
+const HOMEPAGE: [string, string, string, string[], { label: string; url: string }, string][] = [
+  ["bao-jobs", "Bao Jobs", "I found that 85% of “remote” jobs on Bao had country restrictions. I built a filter that only shows roles open where you live.", ["Python", "PostgreSQL", "Next.js"], {"label": "Live site", "url": "https://baojobs.pro"}, "Solo product · 790k+ listings"],
+  ["text-to-sql-guardrails", "Multilingual Text-to-SQL", "My agent answers questions in English, Arabic and Urdu. It ran the correct query on 51 of 60 development questions and 16 of 24 harder, unseen ones.", ["FastAPI", "Qwen", "sqlglot"], {"label": "Code", "url": "https://github.com/Adilmp/text-to-sql-guardrails"}, "85% development · 67% unseen"],
+  ["bookmind", "BookMind", "I combined keyword search and embeddings to answer questions with citations. The right chapter appeared in the top five results for 36 of 38 questions.", ["Python", "BM25", "Ollama"], {"label": "Code", "url": "https://github.com/Adilmp/bookmind"}, "95% Recall@5"],
+  ["job-triage", "LangGraph job screening", "I added a classifier before a local LLM and kept a human approval step. This cut model calls by 46%.", ["LangGraph", "Redis", "Postgres"], {"label": "Code", "url": "https://github.com/Adilmp/job-triage"}, "46% fewer LLM calls"],
+  ["reel-factory", "Reel Factory", "I built a pipeline that turns an idea into a narrated vertical video with timed captions and 3D scenes.", ["FFmpeg", "Whisper", "Blender"], {"label": "Reels", "url": "https://drive.google.com/drive/folders/1VA7VemmtiTizIysJdBlgzjE0NzBuevYL?usp=sharing"}, "40+ reels · 29 templates"],
+  ["voice-and-speech", "Voice and Speech AI", "I built a phone agent for patient registration and a pipeline that translates Urdu lectures into English text.", ["Vapi", "FastAPI", "Whisper"], {"label": "Code", "url": "https://github.com/Adilmp/voice-patient-registration"}, "4 voice tools · 30 tests"],
+  ["computer-vision", "Computer Vision", "Our team classified 21 table-tennis video classes at 85.8% validation accuracy. I built the API that serves predictions on a CPU.", ["PyTorch", "VideoMAE", "ONNX"], {"label": "Model", "url": "https://huggingface.co/Adilmp/table-tennis-videomae"}, "1–2 seconds per clip on CPU"],
+];
+
 describe('project files', () => {
-  it('has five flagship case studies and the early-work strip', () => {
-    expect(flagship).toHaveLength(5);
-    expect(entries.length - flagship.length).toBeGreaterThanOrEqual(6);
+  it('has exactly the seven homepage projects, in order', () => {
+    expect(entries.map((e) => e.id)).toEqual(HOMEPAGE.map(([id]) => id));
+  });
+  it('has three full case studies and four overviews', () => {
+    expect(flagship.map((e) => e.id)).toEqual(['text-to-sql-guardrails', 'bookmind', 'computer-vision']);
+    expect(entries.filter((e) => e.data.tier === 'overview').map((e) => e.id)).toEqual(['bao-jobs', 'job-triage', 'reel-factory', 'voice-and-speech']);
   });
   it.each(flagship.map((e) => [e.id, e] as const))('%s: every receipt names a repo it declares and every public repo is pinned', (_id, e) => {
     for (const { where, receipt } of allReceipts(e.data)) {
@@ -56,26 +70,18 @@ describe('CV download', () => {
   });
 });
 
-describe('first screen', () => {
-  it('shows four results, each a real headline tile with a receipt', () => {
-    expect(site.heroResults).toHaveLength(4);
-    for (const r of site.heroResults) {
-      const tile = entries.find((e) => e.id === r.project)?.data.headline[r.tile];
-      expect(tile, `${r.project} tile ${r.tile}`).toBeDefined();
-      expect(tile!.receipt.path.length).toBeGreaterThan(0);
-    }
+describe('homepage', () => {
+  it.each(HOMEPAGE)('%s: shows the approved copy', (id, title, summary, tags, link, highlight) => {
+    const p = entries.find((e) => e.id === id)!.data;
+    expect(p.title).toBe(title);
+    expect(p.summary).toBe(summary);
+    expect(p.stack.slice(0, 3)).toEqual(tags);
+    expect(p.links[0]).toEqual(link);
+    expect(p.highlight).toBe(highlight);
   });
-  it('shows plain findings, each containing the number of a real headline tile', () => {
-    expect(site.heroFindings.length).toBeGreaterThan(0);
-    for (const f of site.heroFindings) {
-      const tile = entries.find((e) => e.id === f.project)?.data.headline[f.tile];
-      expect(tile, `${f.project} tile ${f.tile}`).toBeDefined();
-      expect(f.text).toContain(tile!.value);
-      expect(f.text).not.toContain('\u2014');
-    }
-  });
-  it.each(flagship.map((e) => [e.id, e] as const))('%s: has a role line for the project card', (_id, e) => {
+  it.each(entries.map((e) => [e.id, e] as const))('%s: has a role line and a story', (_id, e) => {
     expect(e.data.role?.length ?? 0).toBeGreaterThan(10);
+    expect(splitBody(e.body).length).toBeGreaterThan(0);
   });
 });
 
@@ -86,12 +92,18 @@ describe('search corpus', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
   it('links every passage to a page that exists', () => {
-    const slugs = new Set(flagship.map((e) => e.id));
+    const slugs = new Set(entries.map((e) => e.id));
     for (const p of corpus) {
-      if (p.project === 'about' || p.href === '/#earlier') continue;
+      if (p.project === 'about') {
+        expect(p.href).toBe('/#about');
+        continue;
+      }
       expect(slugs.has(p.project), p.id).toBe(true);
       expect(p.href).toMatch(new RegExp(`^/projects/${p.project}#`));
     }
+  });
+  it('can find every project', () => {
+    for (const e of entries) expect(corpus.some((p) => p.id === `${e.id}:summary`), e.id).toBe(true);
   });
   it('splits a body into sections by ## headings', () => {
     expect(splitBody('intro\n\n## One\nalpha\n\n## Two\nbeta')).toEqual([
@@ -112,6 +124,9 @@ describe('search evaluation inputs', () => {
     const test = gold.filter((g) => g.split === 'test');
     expect(test.filter((g) => g.expect).length).toBeGreaterThanOrEqual(8);
     expect(test.filter((g) => !g.expect).length).toBeGreaterThanOrEqual(5);
+  });
+  it('asks at least one answerable question about every project', () => {
+    for (const e of entries) expect(gold.some((g) => g.expect?.includes(e.id)), e.id).toBe(true);
   });
   it('has no question in both splits', () => {
     const dev = new Set(gold.filter((g) => g.split === 'dev').map((g) => g.q.toLowerCase()));

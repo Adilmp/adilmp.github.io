@@ -1,75 +1,39 @@
 ---
 import { site } from '../data/site.ts';
-import { projectColor } from '../lib/colors.ts';
-import type { ProjectEntry } from '../lib/schema.ts';
 import { url } from '../lib/url.ts';
-
-interface Props {
-  entries: ProjectEntry[];
-}
-const { entries } = Astro.props;
-
-// Each finding points at a headline tile, so its number has the same receipt the case study shows.
-// The sentence is split around the tile's value so the number can be set big.
-const findings = site.heroFindings.flatMap((f) => {
-  const i = entries.findIndex((x) => x.id === f.project);
-  const e = entries[i];
-  const tile = e?.data.headline[f.tile];
-  if (!e || !tile) return [];
-  const at = f.text.indexOf(tile.value);
-  if (at < 0) return [];
-  return [
-    {
-      id: e.id,
-      title: e.data.title,
-      color: projectColor(i),
-      before: f.text.slice(0, at),
-      value: tile.value,
-      after: f.text.slice(at + tile.value.length),
-    },
-  ];
-});
+import Arrow from './Arrow.astro';
+const scenes = {
+  '--day': `url("${url('/img/sea-day.webp')}")`,
+  '--night': `url("${url('/img/sea-night.webp')}")`,
+  '--pixel-day': `url("${url('/img/pixel-day.png')}")`,
+  '--pixel-night': `url("${url('/img/pixel-night.png')}")`,
+};
 ---
-
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div class="hero-copy">
-      <p class="kicker"><span>{site.name}</span><span>{site.role}</span><span>{site.location}</span></p>
-      <h1 class="headline">{site.pitch}</h1>
-      <p class="subline">{site.subline}</p>
-      <p class="availability">{site.availability}</p>
-      {
-        site.email && (
-          <div class="cta-block">
-            <p class="cta-hint">{site.ctaHint}</p>
-            <div class="cta-row">
-              <a class="btn" href={`mailto:${site.email}`}>{site.ctaLabel}</a>
-              {site.cv && (
-                <a class="btn btn-alt" href={url(site.cv)} download={site.cvFilename}>
-                  Download CV
-                </a>
-              )}
-            </div>
-          </div>
-        )
-      }
+<section class="sea-view" aria-labelledby="name" style={scenes}>
+  <div class="hero-copy">
+    <p class="kicker">{site.role} <span>Karachi, PK</span></p>
+    <h1 id="name">Adil <span>Pervez</span></h1>
+    <p class="pitch">{site.pitch} I also run <a href="https://baojobs.pro">Bao Jobs</a> solo.</p>
+    <div class="actions">
+      <a class="mail" href={`mailto:${site.email}`}>Email me <Arrow /></a>
+      <a href={site.github}>GitHub <Arrow /></a>
     </div>
-
-    <ul class="findings" aria-label="What I found">
-      {
-        findings.map((f) => (
-          <li class="finding" data-c={f.color}>
-            <a href={url(`/projects/${f.id}`)}>
-              <p>
-                {f.before}
-                <b>{f.value}</b>
-                {f.after}
-              </p>
-              <em>{f.title} ↗</em>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+  </div>
+  <div class="waterfront">
+    <div class="scene">
+      <a class="envelope" href={`mailto:${site.email}`} aria-label="Email Adil from the courier’s bag">
+        <span>Send mail <Arrow /></span>
+      </a>
+    </div>
+    <button id="art-toggle" hidden aria-pressed="false" aria-label="Pixel mode">
+      <svg width="19" height="15" viewBox="0 0 19 15" fill="currentColor" aria-hidden="true">
+        <path fill-rule="evenodd" d="M3 1h4v2h5V1h4v2h2v3h1v7h-2v2h-3v-2h-2v-2H7v2H5v2H2v-2H0V6h1V3h2zM4 5v2H2v2h2v2h2V9h2V7H6V5zm8 3v2h2V8zm3-3v2h2V5z"/>
+      </svg>
+      <span>Pixel mode</span>
+    </button>
   </div>
 </section>
+<a class="experience-strip" href="#experience">
+  <span>{site.yearsInAI} in AI evaluation</span>
+  <strong>Turing <i></i> CNTXT AI <Arrow /></strong>
+</a>

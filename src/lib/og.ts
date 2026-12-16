@@ -1,10 +1,23 @@
-// Social share cards (1200x630), drawn at build time in the same comic style as the site.
-// Each card shows its real results, so a link pasted into LinkedIn previews the work itself.
+// Social share cards (1200x630), drawn at build time with satori and resvg.
+// Look: the approved sea-view art fills the card (the courier sits right of centre), with the
+// type on a cream panel on the left. Fonts are the @fontsource files the site already loads.
 import { Resvg } from '@resvg/resvg-js';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import satori from 'satori';
+import sharp from 'sharp';
 import type { Status } from './schema.ts';
+
+const W = 1200;
+const H = 630;
+const ART = join(process.cwd(), 'public', 'img', 'sea-day.webp');
+
+const C = {
+  cream: '#fdf5e8',
+  charcoal: '#211e19',
+  orange: '#f57935',
+  green: '#174b3b',
+};
 
 const font = (pkg: string, file: string): ArrayBuffer => {
   const buf = readFileSync(join(process.cwd(), 'node_modules', '@fontsource', pkg, 'files', file));
@@ -20,115 +33,113 @@ const loadFonts = () =>
     { name: 'Barlow', data: font('barlow', 'barlow-latin-700-normal.woff'), weight: 700, style: 'normal' },
   ]);
 
-const C = {
-  ink: '#15110c',
-  paper: '#e8dcc0',
-  card: '#f7f0de',
-  light: '#fffaf0',
-  accent: '#0f766e',
-  pink: '#be185d',
-  green: '#15803d',
-  red: '#b91c1c',
-  blue: '#1d4ed8',
-  purple: '#6d28d9',
-  amber: '#b45309',
-};
+/**
+ * The approved art, cropped to 1200x630 and embedded as a JPEG data URL. Centre crop keeps the
+ * full width, so the courier stays where it was drawn. Without the file the card falls back to
+ * flat cream and says so in the build log, rather than failing the whole build.
+ */
+let art: Promise<string | null> | null = null;
+const artDataUrl = (): Promise<string | null> =>
+  (art ??= (async () => {
+    if (!existsSync(ART)) {
+      console.warn(`[og] ${ART} not found; share cards use a plain cream background.`);
+      return null;
+    }
+    const jpeg = await sharp(ART).resize(W, H, { fit: 'cover', position: 'centre' }).jpeg({ quality: 88 }).toBuffer();
+    return `data:image/jpeg;base64,${jpeg.toString('base64')}`;
+  })());
 
-type El = { type: string; props: { style?: Record<string, unknown>; children?: unknown } };
+type El = { type: string; props: { style?: Record<string, unknown>; children?: unknown; src?: string; width?: number; height?: number } };
 const h = (type: string, style: Record<string, unknown>, children?: unknown): El => ({ type, props: { style, children } });
-
-/** A comic outline made from offset shadows (reliable in satori), plus the hard drop shadow. */
-const outline = (w: number, shadow = 6): string => {
-  const o = [`${w}px 0`, `-${w}px 0`, `0 ${w}px`, `0 -${w}px`, `${w}px ${w}px`, `-${w}px ${w}px`, `${w}px -${w}px`, `-${w}px -${w}px`];
-  return [...o.map((s) => `${s} 0 ${C.ink}`), `${shadow + w}px ${shadow + w}px 0 ${C.ink}`].join(', ');
-};
 
 export interface OgInput {
   title: string;
+  /** One or two lines under the title, in a cream card. */
   subtitle: string;
+  /** Short label above the title. */
   eyebrow: string;
+  /** The project's one result, e.g. "95% Recall@5". Omitted on the home card. */
+  highlight?: string;
+  /** Every assertion's status, drawn as one square each. */
   statuses: Status[];
-  /** Big numbers to show on the right; for the home card these are the four hero results. */
-  results?: { value: string; label: string }[];
 }
 
-const BURSTS = [C.pink, C.blue, C.green, C.purple];
-
 export async function renderOg(input: OgInput): Promise<Buffer> {
-  const t = { pass: 0, fail: 0, inconclusive: 0 };
-  input.statuses.forEach((s) => (t[s] += 1));
+  const counts = { pass: 0, fail: 0, inconclusive: 0 };
+  input.statuses.forEach((s) => (counts[s] += 1));
   const n = input.title.length;
-  const titleSize = n <= 12 ? 128 : n <= 20 ? 96 : 80;
+  const titleSize = n <= 14 ? 124 : n <= 26 ? 92 : 72;
+  const art = await artDataUrl();
 
   const squares = input.statuses.map((s) =>
     h('div', {
-      width: 16,
-      height: 16,
-      marginRight: 5,
-      marginBottom: 5,
-      border: `3px ${s === 'inconclusive' ? 'dashed' : 'solid'} ${C.ink}`,
-      borderRadius: 4,
-      background: s === 'pass' ? C.green : s === 'fail' ? C.red : C.card,
+      width: 18,
+      height: 18,
+      marginRight: 6,
+      marginBottom: 6,
+      border: `3px ${s === 'inconclusive' ? 'dashed' : 'solid'} ${C.green}`,
+      borderRadius: 3,
+      background: s === 'pass' ? C.green : s === 'fail' ? C.orange : C.cream,
     }),
   );
 
-  const sticker = (n: number, label: string, bg: string) =>
-    h('div', { display: 'flex', alignItems: 'center', marginRight: 14, padding: '2px 12px', background: bg, border: `3px solid ${C.ink}`, boxShadow: `4px 4px 0 ${C.ink}`, color: C.light }, [
-      h('div', { fontFamily: 'Bangers', fontSize: 32, marginRight: 8, lineHeight: 1 }, String(n)),
+  const sticker = (value: number, label: string, bg: string, fg: string) =>
+    h('div', { display: 'flex', alignItems: 'center', marginRight: 14, padding: '2px 12px', background: bg, border: `3px solid ${C.green}`, color: fg }, [
+      h('div', { fontFamily: 'Bangers', fontSize: 32, marginRight: 8, lineHeight: 1 }, String(value)),
       h('div', { fontFamily: 'Oswald', fontWeight: 600, fontSize: 17, letterSpacing: 2, textTransform: 'uppercase' }, label),
     ]);
 
-  const resultBoxes = (input.results ?? []).slice(0, 4).map((r, i) =>
-    h('div', { display: 'flex', flexDirection: 'column', alignItems: 'center', width: 225, marginBottom: 16 }, [
-      h(
-        'div',
-        { display: 'flex', alignItems: 'center', justifyContent: 'center', width: 172, height: 100, background: BURSTS[i % 4], border: `5px solid ${C.ink}`, borderRadius: 60, boxShadow: `6px 6px 0 ${C.ink}`, fontFamily: 'Bangers', fontSize: r.value.length > 5 ? 46 : 56, color: C.light, textShadow: '2px 0 0 #15110c, -2px 0 0 #15110c, 0 2px 0 #15110c, 0 -2px 0 #15110c, 3px 3px 0 #15110c' },
-        r.value,
-      ),
-      h('div', { marginTop: 12, padding: '2px 8px', background: C.card, border: `3px solid ${C.ink}`, fontFamily: 'Oswald', fontWeight: 600, fontSize: 16, letterSpacing: 1, textTransform: 'uppercase', textAlign: 'center', color: C.ink, maxWidth: 215 }, r.label),
+  const column = [
+    h('div', { display: 'flex', alignItems: 'center' }, [
+      h('div', { fontFamily: 'Bangers', fontSize: 34, letterSpacing: 2, textTransform: 'uppercase', color: C.green, marginRight: 18 }, 'Adil Pervez'),
+      h('div', { display: 'flex', padding: '3px 12px', background: C.green, color: C.cream, fontFamily: 'Oswald', fontWeight: 600, fontSize: 19, letterSpacing: 3, textTransform: 'uppercase' }, input.eyebrow),
     ]),
-  );
-  const hasResults = resultBoxes.length > 0;
+    h(
+      'div',
+      { fontFamily: 'Bangers', fontSize: titleSize, lineHeight: 0.95, letterSpacing: 1, textTransform: 'uppercase', color: C.charcoal },
+      input.title,
+    ),
+    h(
+      'div',
+      { marginTop: 14, padding: '12px 20px', background: C.cream, border: `4px solid ${C.green}`, borderRadius: 14, fontSize: 28, fontWeight: 700, lineHeight: 1.25, color: C.charcoal },
+      input.subtitle,
+    ),
+    input.highlight
+      ? h('div', { display: 'flex', alignSelf: 'flex-start', marginTop: 8, padding: '4px 18px 6px', background: C.orange, border: `4px solid ${C.green}`, borderRadius: 12, fontFamily: 'Bangers', fontSize: input.highlight.length > 18 ? 46 : 56, lineHeight: 1.1, color: C.charcoal }, input.highlight)
+      : null,
+    // Overview pages have no assertions; leave the check row off rather than show 0 / 0 / 0.
+    input.statuses.length
+      ? h('div', { display: 'flex', flexDirection: 'column' }, [
+          h('div', { display: 'flex', flexWrap: 'wrap', maxWidth: 640 }, squares),
+          h('div', { display: 'flex', marginTop: 8 }, [
+            sticker(counts.pass, 'pass', C.green, C.cream),
+            sticker(counts.fail, 'fail', C.orange, C.charcoal),
+            sticker(counts.inconclusive, 'unclear', C.cream, C.charcoal),
+          ]),
+        ])
+      : null,
+  ].filter((c): c is El => c !== null);
 
   const tree = h(
     'div',
-    {
-      width: 1200,
-      height: 630,
-      display: 'flex',
-      flexDirection: 'column',
-      justifyContent: 'space-between',
-      padding: '36px 64px 30px',
-      background: C.paper,
-      backgroundImage: `radial-gradient(rgba(21,17,12,0.16) 2px, transparent 2.4px)`,
-      backgroundSize: '18px 18px',
-      color: C.ink,
-      fontFamily: 'Barlow',
-    },
+    { width: W, height: H, display: 'flex', position: 'relative', background: C.cream, fontFamily: 'Barlow', color: C.charcoal },
     [
-      h('div', { display: 'flex', alignItems: 'center' }, [
-        h('div', { width: 54, height: 54, borderRadius: 27, background: C.accent, color: C.light, border: `4px solid ${C.ink}`, boxShadow: `3px 3px 0 ${C.ink}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Bangers', fontSize: 26 }, 'AP'),
-        h('div', { marginLeft: 16, fontFamily: 'Bangers', fontSize: 38, letterSpacing: 2, textTransform: 'uppercase' }, 'Adil Pervez'),
-        h('div', { marginLeft: 20, padding: '3px 12px', background: C.ink, color: C.paper, fontFamily: 'Oswald', fontWeight: 600, fontSize: 20, letterSpacing: 3, textTransform: 'uppercase' }, input.eyebrow),
-      ]),
-      h('div', { display: 'flex', alignItems: 'center', justifyContent: 'space-between' }, [
-        h('div', { display: 'flex', flexDirection: 'column', width: hasResults ? 570 : 1070 }, [
-          h(
-            'div',
-            { fontFamily: 'Bangers', fontSize: titleSize, lineHeight: 0.95, letterSpacing: 2, textTransform: 'uppercase', color: C.accent, textShadow: outline(4, 6) },
-            input.title,
-          ),
-          h('div', { marginTop: 28, fontSize: 28, fontWeight: 700, lineHeight: 1.25, maxWidth: hasResults ? 540 : 960, padding: '12px 20px', background: C.card, border: `4px solid ${C.ink}`, borderRadius: 18, boxShadow: `5px 5px 0 ${C.ink}` }, input.subtitle),
-        ]),
-        hasResults ? h('div', { display: 'flex', flexWrap: 'wrap', width: 470, justifyContent: 'space-between' }, resultBoxes) : h('div', {}, ''),
-      ]),
-      h('div', { display: 'flex', flexDirection: 'column' }, [
-        h('div', { display: 'flex', flexWrap: 'wrap', maxWidth: 1072 }, squares),
-        h('div', { display: 'flex', marginTop: 10 }, [sticker(t.pass, 'pass', C.green), sticker(t.fail, 'fail', C.red), sticker(t.inconclusive, 'unclear', C.amber)]),
-      ]),
-    ],
+      art ? { type: 'img', props: { src: art, width: W, height: H, style: { position: 'absolute', left: 0, top: 0, width: W, height: H } } } : null,
+      art
+        ? h('div', {
+            position: 'absolute',
+            left: 0,
+            top: 0,
+            width: W,
+            height: H,
+            display: 'flex',
+            backgroundImage: `linear-gradient(90deg, rgba(253,245,232,0.97) 0%, rgba(253,245,232,0.9) 48%, rgba(253,245,232,0) 78%)`,
+          })
+        : null,
+      h('div', { position: 'absolute', left: 64, top: 48, bottom: 44, width: 640, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }, column),
+    ].filter((c): c is El => c !== null),
   );
 
-  const svg = await satori(tree as never, { width: 1200, height: 630, fonts: loadFonts() });
-  return Buffer.from(new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng());
+  const svg = await satori(tree as never, { width: W, height: H, fonts: loadFonts() });
+  return Buffer.from(new Resvg(svg, { fitTo: { mode: 'width', value: W } }).render().asPng());
 }

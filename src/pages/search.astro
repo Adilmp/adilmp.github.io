@@ -1,0 +1,12 @@
+---
+import AskWork from '../components/AskWork.astro';
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url.ts';
+---
+
+<Base title="Ask my work | Adil Pervez" description="Search the passages on this site. Each answer shows the passage and where it came from, and off-topic questions are refused.">
+  <section class="block search-page">
+    <AskWork tag="h1" />
+    <p class="wrap"><a href={url('/')}>Back to the portfolio</a></p>
+  </section>
+</Base>

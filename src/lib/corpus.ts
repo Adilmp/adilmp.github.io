@@ -67,21 +67,7 @@ export function buildCorpus(entries: ProjectEntry[], about: AboutPassage[]): Pas
         href: `${base}#${anchor}`,
       });
 
-    if (p.tier === 'archive') {
-      // Archive entries have no case-study page; they live in the early-work strip on the home page.
-      out.push({
-        id: `${id}:summary`,
-        project: id,
-        projectTitle: p.title,
-        section: 'Early work',
-        title: p.title,
-        text: plain(`${p.title}. ${p.archive?.kind ?? ''}. ${p.archive?.blurb ?? p.summary} Stack: ${p.stack.join(', ')}.`),
-        href: '/#earlier',
-      });
-      continue;
-    }
-
-    put('summary', 'Summary', 'What it is', `${p.title}. ${p.tagline} ${p.summary} Stack: ${p.stack.join(', ')}.`, 'top');
+    put('summary', 'Summary', 'What it is', `${p.title}. ${p.tagline} ${p.summary} ${p.highlight}. ${p.role ?? ''} Stack: ${p.stack.join(', ')}.`, 'top');
     p.headline.forEach((h, i) => put(`h${i}`, 'Headline number', `${h.value} ${h.label}`, `${h.value} ${h.label}. ${h.note ?? ''}`, 'top'));
     p.assertions.forEach((a, i) =>
       put(

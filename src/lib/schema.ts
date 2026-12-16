@@ -168,7 +168,10 @@ export const projectSchema = z.object({
   /** One line on what you did, e.g. "Built end to end: pipeline, guardrails, evaluations". Shown on cards. */
   role: z.string().max(90).optional(),
   summary: z.string(),
-  tier: z.enum(['flagship', 'archive']),
+  /** The one result shown on the homepage, e.g. "95% Recall@5". */
+  highlight: z.string().min(1),
+  /** flagship = full case study with receipts; overview = a short story page. */
+  tier: z.enum(['flagship', 'overview']),
   order: z.number(),
   visibility: z.enum(['public', 'private']).default('public'),
   status: z.enum(['shipped', 'in-progress', 'archived']).default('shipped'),
@@ -182,8 +185,6 @@ export const projectSchema = z.object({
   decisions: z.array(z.object({ title: z.string(), why: z.string() })).default([]),
   diagram: diagram.optional(),
   charts: z.array(chart).default([]),
-  /** Archive-tier entries only. */
-  archive: z.object({ kind: z.string(), blurb: z.string() }).optional(),
 });
 export type Project = z.infer<typeof projectSchema>;
 

@@ -2,24 +2,54 @@
    Cel-shaded comic look: thick ink outlines, flat colour with a hard-edged highlight band,
    halftone dots, hard offset shadows, comic type. Everything is driven by the tokens below.
    ───────────────────────────────────────────────────────────────────────────── */
+@font-face {
+  font-family: 'AP Display';
+  src: url('../assets/fonts/barlow-condensed-black-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'AP Label';
+  src: url('../assets/fonts/barlow-condensed-bold.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'AP Poster';
+  src: url('../assets/fonts/anton.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'AP Body';
+  src: url('../assets/fonts/geist.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Sea View: Bao Jobs colours (warm cream, ink, sunset orange, harbour green) on the cel-shaded
+   comic look. Orange is a fill for ink text only; cream text sits on --accent (green). */
 :root {
   color-scheme: light;
-  --ink: #15110c; /* text */
-  --line: #15110c; /* outlines */
-  --paper: #e8dcc0;
-  --paper-2: #dccfab;
-  --card: #f7f0de;
-  --muted: #4a4030;
-  --faint: #62563c;
-  --shadow: #15110c;
-  --dots: 20%;
-  --light: #fffaf0; /* constant: text on dark fills */
-  --dark: #15110c; /* constant: text on light fills */
+  --ink: #211e19; /* text */
+  --line: #211e19; /* outlines */
+  --paper: #fdf5e8;
+  --paper-2: #f3eadb;
+  --card: #fffdf7;
+  --muted: #5c4f3f;
+  --faint: #645645;
+  --shadow: #211e19;
+  --dots: 16%;
+  --light: #fff5df; /* constant: text on dark fills */
+  --dark: #211e19; /* constant: text on light fills */
   --on-fill: var(--light);
-  --node: #f7edd0;
-  --hl: #efd9a0; /* soft highlight for hover, :target and search matches */
-  --on-hl: #15110c;
-  --accent: #0f766e; /* deep teal */
+  --node: #fff2d5;
+  --hl: #ffe1bf; /* soft highlight for hover, :target and search matches */
+  --on-hl: #211e19;
+  --accent: #16573c; /* harbour green */
+  --orange: #f57935; /* sunset: fill behind ink text, never text on cream */
+  --link: #16573c;
+  --rule: #d4c3a9;
   --pink: #be185d;
   --slate: #475569;
   --blue: #1d4ed8;
@@ -28,36 +58,38 @@
   --teal: #0f766e;
   --red: #b91c1c;
   --amber: #b45309;
-  --display: 'Bangers', Impact, 'Arial Narrow Bold', sans-serif;
-  --label: 'Oswald', 'Arial Narrow', Impact, sans-serif;
-  --body: 'Barlow', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --marker: 'Permanent Marker', 'Comic Sans MS', cursive;
+  --display: 'AP Display', 'Arial Narrow Bold', Impact, sans-serif;
+  --poster: 'AP Poster', Impact, 'Arial Narrow Bold', sans-serif;
+  --label: 'AP Label', 'Arial Narrow', Impact, sans-serif;
+  --body: 'AP Body', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --marker: 'AP Display', 'Arial Narrow Bold', sans-serif;
   --b: 3px;
   --hard: 6px 6px 0 var(--shadow);
   --hard-sm: 3px 3px 0 var(--shadow);
-  --radius: 10px;
-  --gutter: clamp(16px, 4vw, 32px);
+  --radius: 4px;
+  --gutter: clamp(16px, 4vw, 40px);
   --maxw: 1200px;
 }
 
-/* Dark: a charcoal night page. Outlines turn cream so the ink look survives, and hard shadows
-   take a deep teal so they still read against the dark. */
+/* Night Run: the same page after dark. Outlines turn cream so the ink look survives. */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --ink: #f2ead6;
-  --line: #e4dac0;
-  --paper: #12151c;
-  --paper-2: #181d27;
-  --card: #1e2430;
-  --muted: #cdc4ad;
-  --faint: #a8a08a;
-  --shadow: #0b3b3a;
-  --dots: 9%;
+  --ink: #fff5df;
+  --line: #e9dcc2;
+  --paper: #1d1915;
+  --paper-2: #241f1a;
+  --card: #2b241d;
+  --muted: #dfcbb1;
+  --faint: #c4b096;
+  --shadow: #0b0907;
+  --dots: 8%;
   --node: #f0e6c8;
-  --hl: #4a4020;
-  --on-hl: #f6ecd0;
-  /* Fills keep cream text at 4.8:1 or better, so they stay close to the light theme's. */
-  --accent: #0f766e;
+  --hl: #4d3620;
+  --on-hl: #fff5df;
+  --accent: #16573c;
+  --orange: #ff8d3c;
+  --link: #ffad64;
+  --rule: #514032;
   --pink: #be185d;
   --slate: #475569;
   --blue: #2f5fe0;

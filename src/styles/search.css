@@ -1,0 +1,165 @@
+/* Search ("Ask my work"). Adapted from the sea-view ask block in .cache/sea-view/old.css.
+   Every rule sits under .search-app so nothing here reaches the rest of the page. */
+
+.search-app {
+  margin-top: 20px;
+  background: var(--card);
+  border: 3px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--hard);
+  overflow: hidden;
+}
+
+.search-app form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--accent);
+  border-bottom: 3px solid var(--line);
+  color: var(--on-fill);
+}
+
+.search-app form label {
+  font: 400 1.5rem/1 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.search-app input[type='search'] {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  background: var(--card);
+  color: var(--ink);
+  border: 3px solid var(--line);
+  border-radius: 6px;
+  font: 500 1.05rem/1.4 var(--body);
+}
+
+.search-app input[type='search']:focus {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.search-app .ask-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 16px 2px;
+  align-items: center;
+}
+
+.search-app .ask-chips > span {
+  font: 400 1.05rem/1 var(--marker);
+}
+
+.search-app .chip.break {
+  background: var(--card);
+  border-style: dashed;
+}
+
+.search-app .chip.break:hover {
+  background: var(--red);
+  color: var(--on-fill);
+}
+
+.search-app .ask-out {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-height: 160px;
+  padding: 16px;
+}
+
+.search-app .ask-empty {
+  margin: 0;
+  color: var(--muted);
+}
+
+.search-app .verdict-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  font: 600 0.88rem/1.4 var(--label);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.search-app .hit {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px;
+  background: var(--paper);
+  border: 3px solid var(--line);
+  border-radius: 16px 16px 16px 4px;
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+
+.search-app .hit-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  font: 600 0.8rem/1.3 var(--label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.search-app .hit-head a {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.search-app .hit h4 {
+  margin: 0;
+  font: 700 1.05rem/1.3 var(--body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.search-app .hit p {
+  margin: 0;
+}
+
+.search-app .hit mark {
+  background: var(--hl);
+  color: var(--on-hl);
+  padding: 0 2px;
+}
+
+.search-app .refused {
+  padding: 16px 20px;
+  background: var(--red);
+  color: var(--on-fill);
+  border: 3px solid var(--line);
+  border-radius: 16px 16px 4px 16px;
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+
+.search-app .refused b {
+  font: 400 1.7rem/1 var(--display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.search-app .refused p {
+  margin: 6px 0 0;
+}
+
+.search-app .ask-foot {
+  padding: 14px 18px;
+  background: var(--paper-2);
+  border-top: 3px solid var(--line);
+  font-size: 0.95rem;
+}
+
+@media (max-width: 640px) {
+  .search-app form {
+    flex-wrap: wrap;
+  }
+}

@@ -16,24 +16,10 @@
       ]
     },
     {
-      "q": "Why were 9,766 rows quarantined?",
-      "split": "dev",
-      "expect": [
-        "pk-ecommerce-pipeline"
-      ]
-    },
-    {
-      "q": "Is Jev's confidence calibrated?",
-      "split": "dev",
-      "expect": [
-        "jev-calibration-audit"
-      ]
-    },
-    {
       "q": "How accurate is the table tennis stroke model?",
       "split": "dev",
       "expect": [
-        "table-tennis-strokes"
+        "computer-vision"
       ]
     },
     {
@@ -44,31 +30,10 @@
       ]
     },
     {
-      "q": "Which project uses PySpark?",
-      "split": "dev",
-      "expect": [
-        "pk-ecommerce-pipeline"
-      ]
-    },
-    {
-      "q": "Have you built a Flutter app?",
-      "split": "dev",
-      "expect": [
-        "nu-chat-messenger"
-      ]
-    },
-    {
       "q": "Where did you study?",
       "split": "dev",
       "expect": [
         "about"
-      ]
-    },
-    {
-      "q": "What did you learn about prompt wording?",
-      "split": "dev",
-      "expect": [
-        "jev-calibration-audit"
       ]
     },
     {
@@ -106,45 +71,24 @@
       ]
     },
     {
-      "q": "How long does the full backfill take?",
-      "split": "dev",
-      "expect": [
-        "pk-ecommerce-pipeline"
-      ]
-    },
-    {
-      "q": "What is the audit of the vendor's confidence scores?",
-      "split": "dev",
-      "expect": [
-        "jev-calibration-audit"
-      ]
-    },
-    {
       "q": "Did you train the video model yourself?",
       "split": "dev",
       "expect": [
-        "table-tennis-strokes"
+        "computer-vision"
       ]
     },
     {
       "q": "What are the known limitations of the stroke classifier?",
       "split": "dev",
       "expect": [
-        "table-tennis-strokes"
-      ]
-    },
-    {
-      "q": "What did you build with React?",
-      "split": "dev",
-      "expect": [
-        "book-buddy"
+        "computer-vision"
       ]
     },
     {
       "q": "Tell me about the traffic sign classifier",
       "split": "dev",
       "expect": [
-        "traffic-sign-detector"
+        "computer-vision"
       ]
     },
     {
@@ -183,34 +127,6 @@
       "expect": null
     },
     {
-      "q": "Flutter",
-      "split": "dev",
-      "expect": [
-        "nu-chat-messenger"
-      ]
-    },
-    {
-      "q": "React projects",
-      "split": "dev",
-      "expect": [
-        "book-buddy"
-      ]
-    },
-    {
-      "q": "Tell me about Jev",
-      "split": "dev",
-      "expect": [
-        "jev-calibration-audit"
-      ]
-    },
-    {
-      "q": "PySpark experience",
-      "split": "dev",
-      "expect": [
-        "pk-ecommerce-pipeline"
-      ]
-    },
-    {
       "q": "What is BM25 used for?",
       "split": "dev",
       "expect": [
@@ -221,16 +137,15 @@
       "q": "Do you use Docker?",
       "split": "dev",
       "expect": [
-        "pk-ecommerce-pipeline",
         "bookmind",
-        "table-tennis-strokes"
+        "computer-vision"
       ]
     },
     {
       "q": "Tell me about the ONNX export",
       "split": "dev",
       "expect": [
-        "table-tennis-strokes"
+        "computer-vision"
       ]
     },
     {
@@ -245,14 +160,6 @@
       "split": "dev",
       "expect": [
         "text-to-sql-guardrails"
-      ]
-    },
-    {
-      "q": "Which project has the most tests?",
-      "split": "dev",
-      "expect": [
-        "text-to-sql-guardrails",
-        "pk-ecommerce-pipeline"
       ]
     },
     {
@@ -307,24 +214,10 @@
       ]
     },
     {
-      "q": "What was wrong with the Excel export?",
-      "split": "test",
-      "expect": [
-        "pk-ecommerce-pipeline"
-      ]
-    },
-    {
-      "q": "How many labelled rows does jevcal need?",
-      "split": "test",
-      "expect": [
-        "jev-calibration-audit"
-      ]
-    },
-    {
       "q": "Which camera angles does the stroke classifier handle?",
       "split": "test",
       "expect": [
-        "table-tennis-strokes"
+        "computer-vision"
       ]
     },
     {
@@ -335,32 +228,10 @@
       ]
     },
     {
-      "q": "Do you have any C or C++ projects?",
-      "split": "test",
-      "expect": [
-        "pharmacy-system",
-        "cricket-statistics"
-      ]
-    },
-    {
-      "q": "What did White Friday do to revenue?",
-      "split": "test",
-      "expect": [
-        "pk-ecommerce-pipeline"
-      ]
-    },
-    {
       "q": "Did you write the BM25 retrieval yourself?",
       "split": "test",
       "expect": [
         "bookmind"
-      ]
-    },
-    {
-      "q": "What is the sarcasm detector built with?",
-      "split": "test",
-      "expect": [
-        "sarcasm-detection"
       ]
     },
     {
@@ -412,6 +283,116 @@
       "split": "dev",
       "expect": [
         "text-to-sql-guardrails"
+      ]
+    },
+    {
+      "q": "What is Bao Jobs?",
+      "split": "dev",
+      "expect": [
+        "bao-jobs"
+      ]
+    },
+    {
+      "q": "How do you filter remote jobs by country?",
+      "split": "dev",
+      "expect": [
+        "bao-jobs"
+      ]
+    },
+    {
+      "q": "Which project uses Next.js?",
+      "split": "dev",
+      "expect": [
+        "bao-jobs"
+      ]
+    },
+    {
+      "q": "Have you used LangGraph?",
+      "split": "dev",
+      "expect": [
+        "job-triage"
+      ]
+    },
+    {
+      "q": "How does a human approve the job screening?",
+      "split": "dev",
+      "expect": [
+        "job-triage"
+      ]
+    },
+    {
+      "q": "How do you make videos from an idea?",
+      "split": "dev",
+      "expect": [
+        "reel-factory"
+      ]
+    },
+    {
+      "q": "Do you use Blender?",
+      "split": "dev",
+      "expect": [
+        "reel-factory"
+      ]
+    },
+    {
+      "q": "Have you built a phone voice agent?",
+      "split": "dev",
+      "expect": [
+        "voice-and-speech"
+      ]
+    },
+    {
+      "q": "Can you translate Urdu lectures?",
+      "split": "dev",
+      "expect": [
+        "voice-and-speech"
+      ]
+    },
+    {
+      "q": "Road sign classifier accuracy",
+      "split": "dev",
+      "expect": [
+        "computer-vision"
+      ]
+    },
+    {
+      "q": "Have you built a Flutter app?",
+      "split": "dev",
+      "expect": null
+    },
+    {
+      "q": "How fresh are the live job listings kept?",
+      "split": "test",
+      "expect": [
+        "bao-jobs"
+      ]
+    },
+    {
+      "q": "How much did the classifier cut model calls?",
+      "split": "test",
+      "expect": [
+        "job-triage"
+      ]
+    },
+    {
+      "q": "How are captions timed to the narration?",
+      "split": "test",
+      "expect": [
+        "reel-factory"
+      ]
+    },
+    {
+      "q": "What happens when a patient calls twice?",
+      "split": "test",
+      "expect": [
+        "voice-and-speech"
+      ]
+    },
+    {
+      "q": "Which dataset did the road sign model use?",
+      "split": "test",
+      "expect": [
+        "computer-vision"
       ]
     }
   ]

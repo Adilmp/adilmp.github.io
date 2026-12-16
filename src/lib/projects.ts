@@ -7,4 +7,4 @@ export async function getProjects(): Promise<ProjectEntry[]> {
 }
 
 export const flagshipOf = (entries: ProjectEntry[]): ProjectEntry[] => entries.filter((e) => e.data.tier === 'flagship');
-export const archiveOf = (entries: ProjectEntry[]): ProjectEntry[] => entries.filter((e) => e.data.tier === 'archive');
+export const overviewOf = (entries: ProjectEntry[]): ProjectEntry[] => entries.filter((e) => e.data.tier === 'overview');

@@ -1,0 +1,348 @@
+/* Homepage: Sea View hero (Cover Art layout), experience band and experience list. */
+
+/* ───────────── hero ───────────── */
+.sea-view {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(520px, 50vw, 680px);
+  background: #211e19;
+  border-bottom: var(--b) solid var(--line);
+  overflow: hidden;
+}
+
+/* Cream halftone panel with a torn, lightning edge; the art shows on the right. */
+.sea-view::before {
+  content: '';
+  position: absolute;
+  z-index: 0;
+  inset: 0 auto 0 0;
+  width: 60%;
+  background:
+    radial-gradient(ellipse 95% 85% at 20% 63%, var(--paper) 33%, transparent 96%),
+    radial-gradient(color-mix(in srgb, var(--orange) 55%, transparent) 0.65px, transparent 1px) 0 0 / 4px 4px,
+    var(--paper);
+  clip-path: polygon(0 0, 99% 0, 93% 20%, 96% 15%, 82% 73%, 84% 71%, 76% 100%, 0 100%);
+}
+
+.waterfront {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+.scene {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  aspect-ratio: 1817 / 866;
+  background: var(--day) right center / cover no-repeat;
+}
+:root[data-theme='dark'] .scene {
+  background-image: var(--night);
+}
+:root[data-pixel='on'] .scene {
+  background-image: var(--pixel-day);
+  image-rendering: pixelated;
+}
+:root[data-pixel='on'][data-theme='dark'] .scene {
+  background-image: var(--pixel-night);
+}
+
+/* The envelope on the courier's bag is a mail link. */
+.envelope {
+  position: absolute;
+  left: 82%;
+  top: 70.5%;
+  width: 5.2%;
+  aspect-ratio: 1.2;
+  border-radius: 3px;
+  outline: 3px dashed transparent;
+  text-decoration: none;
+}
+.envelope span {
+  position: absolute;
+  right: 115%;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  translate: 0 -50%;
+  white-space: nowrap;
+  font: 700 0.8rem/1.2 var(--body);
+  background: #fff5df;
+  color: #211e19;
+  border: 2px solid #211e19;
+  box-shadow: 2px 2px 0 #211e19;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.envelope:hover,
+.envelope:focus-visible {
+  background: none;
+  outline-color: #fff5df;
+}
+.envelope:hover span,
+.envelope:focus-visible span {
+  opacity: 1;
+}
+:root[data-pixel='on'] .envelope {
+  display: none;
+}
+
+#art-toggle {
+  position: absolute;
+  right: 2%;
+  bottom: 3.5%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 6px 10px;
+  font: 700 0.75rem/1.2 var(--body);
+  background: #ffb348;
+  color: #211e19;
+  border: 2px solid #211e19;
+  box-shadow: 2px 2px 0 #211e19;
+  transform: rotate(-3deg);
+  cursor: pointer;
+}
+#art-toggle:hover {
+  transform: rotate(-3deg) translateY(-2px);
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  width: 50%;
+  padding: clamp(28px, 4vw, 56px) 0 clamp(32px, 4vw, 56px) var(--gutter);
+  padding-left: max(var(--gutter), calc((100vw - var(--maxw)) / 2));
+  color: var(--ink);
+}
+.hero-copy .kicker {
+  width: fit-content;
+  gap: 9px;
+  padding: 4px 10px 5px;
+  font: 400 clamp(1rem, 1.9vw, 1.5rem) / 1 var(--display);
+  color: var(--light);
+  background: var(--line);
+  clip-path: polygon(3% 0, 100% 0, 97% 89%, 98% 100%, 0 100%, 2% 40%, 0 23%);
+  transform: rotate(-2deg);
+}
+:root[data-theme='dark'] .hero-copy .kicker {
+  color: #211e19;
+}
+.hero-copy .kicker span {
+  font: 600 0.72em/1 ui-monospace, 'SF Mono', Menlo, monospace;
+  letter-spacing: 0.04em;
+  opacity: 0.85;
+}
+
+.hero-copy h1 {
+  position: relative;
+  display: table;
+  margin: clamp(14px, 2vw, 26px) 0 clamp(14px, 1.8vw, 24px) 0.1em;
+  font: 400 clamp(3.4rem, 9vw, 8rem) / 0.98 var(--display);
+  letter-spacing: 0.004em;
+  text-transform: uppercase;
+  transform: skewX(-9deg) rotate(-3deg);
+  transform-origin: 0 50%;
+  text-wrap: nowrap;
+}
+.hero-copy h1 span {
+  display: block;
+  width: fit-content;
+  color: var(--orange);
+  -webkit-text-stroke: 0.055em var(--line);
+  paint-order: stroke fill;
+  text-shadow: 0.042em 0.05em 0 var(--line);
+  margin-top: 0.03em;
+}
+
+.pitch {
+  max-width: 23em;
+  margin: 0;
+  font-size: clamp(1rem, 1.75vw, 1.35rem);
+  line-height: 1.4;
+  font-weight: 480;
+}
+.pitch a {
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration-color: var(--orange);
+  text-decoration-thickness: 3px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 26px;
+  margin-top: clamp(18px, 2.4vw, 30px);
+  font-weight: 700;
+  font-size: clamp(0.95rem, 1.5vw, 1.12rem);
+}
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  text-decoration: none;
+}
+.actions a:hover {
+  background: none;
+  text-decoration: underline 3px var(--orange);
+  text-underline-offset: 4px;
+}
+.actions .mail {
+  padding: 0.55em 1.15em;
+  background: var(--orange);
+  color: #211e19;
+  border: 2px solid var(--line);
+  box-shadow: 3px 3px 0 var(--line);
+}
+.actions .mail:hover {
+  text-decoration: none;
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--line);
+}
+
+/* ───────────── experience band ───────────── */
+.experience-strip {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 16px var(--gutter) 16px calc(var(--gutter) + 26px);
+  padding-right: max(var(--gutter), calc((100vw - var(--maxw)) / 2));
+  padding-left: max(calc(var(--gutter) + 26px), calc((100vw - var(--maxw)) / 2));
+  background: var(--orange);
+  color: #211e19;
+  border-bottom: var(--b) solid var(--line);
+  font-weight: 700;
+  text-decoration: none;
+}
+.experience-strip::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 26px;
+  background: repeating-linear-gradient(-60deg, #211e19 0 5px, transparent 5px 9px);
+}
+.experience-strip:hover {
+  background: var(--orange);
+  color: #211e19;
+}
+.experience-strip strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.experience-strip i {
+  width: 6px;
+  height: 6px;
+  background: #211e19;
+  transform: skewX(-14deg);
+}
+.experience-strip .arrow {
+  transform: rotate(135deg);
+}
+
+/* ───────────── experience ───────────── */
+.experience {
+  padding-top: clamp(16px, 3vw, 40px);
+  scroll-margin-top: 84px;
+}
+.experience .section-title {
+  margin-bottom: 18px;
+}
+.job {
+  display: grid;
+  grid-template-columns: 24% minmax(0, 1fr) auto;
+  gap: 8px 24px;
+  align-items: start;
+  padding: 18px 0;
+  border-top: 2px solid var(--line);
+}
+.job h3 {
+  font: 400 clamp(1.35rem, 2.8vw, 2rem) / 1.1 var(--label);
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.job strong {
+  font-size: 1.08rem;
+}
+.job p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  max-width: 60ch;
+}
+.job > span {
+  font: 600 0.85rem/1.5 ui-monospace, 'SF Mono', Menlo, monospace;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ───────────── small screens: stack copy above the art ───────────── */
+@media (max-width: 760px) {
+  .sea-view {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--paper);
+  }
+  .sea-view::before {
+    width: 100%;
+    clip-path: none;
+  }
+  .hero-copy {
+    width: 100%;
+    padding: 26px var(--gutter) 22px;
+  }
+  .hero-copy h1 {
+    font-size: min(17vw, 5.2rem);
+  }
+  .waterfront {
+    position: relative;
+    z-index: 0;
+    inset: auto;
+    aspect-ratio: 1.45;
+    overflow: hidden;
+    background: #211e19;
+    clip-path: polygon(0 9%, 52% 3%, 49% 5%, 100% 0, 100% 100%, 0 100%);
+  }
+  .scene {
+    height: 100%;
+  }
+  .envelope span {
+    opacity: 1;
+  }
+  #art-toggle {
+    right: auto;
+    left: var(--gutter);
+    bottom: 12px;
+    transform: rotate(-1deg);
+  }
+  .experience-strip {
+    padding: 13px var(--gutter) 13px calc(var(--gutter) + 22px);
+    font-size: 0.95rem;
+  }
+  .job {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .job > span {
+    order: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actions .mail,
+  #art-toggle,
+  .envelope span {
+    transition: none;
+  }
+}

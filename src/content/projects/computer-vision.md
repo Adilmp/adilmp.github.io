@@ -1,14 +1,15 @@
 ---
-title: Table Tennis Stroke Classifier
-shortName: tt-strokes
-tagline: A fine-tuned video transformer that names the stroke in a clip, served as an API, with its limits written down.
-role: "Final-year project: fine-tuned the model and built the API around it."
-summary: My final-year project at FAST-NUCES. VideoMAE fine-tuned on a 50 GB table-tennis dataset to classify 20 strokes plus a no-stroke class, wrapped in a FastAPI service with a Hugging Face model, Docker and an ONNX export.
+title: "Computer Vision"
+shortName: vision
+tagline: Table-tennis strokes from video and road signs from images, with the limits written down.
+role: "Team video model: I built its ONNX and FastAPI API. Road sign model is separate."
+summary: "Our team classified 21 table-tennis video classes at 85.8% validation accuracy. I built the API that serves predictions on a CPU."
+highlight: "1–2 seconds per clip on CPU"
 tier: flagship
-order: 5
+order: 7
 status: shipped
-period: Final-year project, 2024
-stack: [Python, PyTorch, VideoMAE, Hugging Face Transformers, FastAPI, ONNX Runtime, Docker]
+period: Table tennis was my final-year team project, 2024
+stack: ["PyTorch", "VideoMAE", "ONNX", "Hugging Face Transformers", "ONNX Runtime", "FastAPI", "ResNet50", "Python", "Docker"]
 repos:
   - name: table-tennis-stroke-api
     ref: 5c37bba22a0d7a1a37c4bdc1ced19e2b7ce70d10
@@ -16,14 +17,21 @@ repos:
   - name: Table-Tennis-Stroke-Classification-using-Advanced-Transformer-Architecture
     ref: 17918dfdb97689af413034c12abf6a9dd9b46088
     role: training notebook
+  - name: Traffic-Sign-Detector
+    ref: f5de16d426ce8bd4c65b953ac7a9efa82b1cd56c
+    role: road signs
 links:
-  - label: Model on Hugging Face
+  - label: Model
     url: https://huggingface.co/Adilmp/table-tennis-videomae
 headline:
   - value: "85.8%"
-    label: validation accuracy, 21 classes
+    label: table tennis validation accuracy
     note: 200 of 233 clips; 20 strokes plus a no-stroke class
     receipt: { repo: table-tennis-stroke-api, path: README.md, find: "**85.8%** (200 of 233 clips)" }
+  - value: "99.26%"
+    label: road sign accuracy, ResNet50
+    note: fine-tuned on the German Traffic Sign Benchmark, separate from the video project
+    receipt: { repo: Traffic-Sign-Detector, path: README.md, find: "99.26% with a fine-tuned ResNet50 model" }
   - value: "50 GB"
     label: of video to learn from
     note: the MediaEval table-tennis dataset from the Université de Bordeaux
@@ -32,10 +40,6 @@ headline:
     label: CPU inference per clip
     note: no GPU needed to try it
     receipt: { repo: table-tennis-stroke-api, path: README.md, find: "about 1–2 s per clip" }
-  - value: "86M"
-    label: parameters, ViT-Base for video
-    note: VideoMAE, fine-tuned rather than trained from scratch
-    receipt: { repo: table-tennis-stroke-api, path: README.md, find: "86M parameters" }
 assertions:
   - claim: The model classifies 21 stroke classes from video
     actual: 85.8% validation accuracy (200 of 233 clips)
@@ -73,7 +77,7 @@ assertions:
     actual: no; a wrong prediction can still come with a very high score
     status: fail
     short: "confidence score is calibrated: no"
-    note: This is the problem the Jev audit and jevcal measure and fix. I have not applied jevcal to this model yet.
+    note: A high score on its own should not be read as a sign the stroke is right.
     receipt: { repo: table-tennis-stroke-api, path: README.md, find: "Confidence isn't calibrated" }
   - claim: Similar strokes are told apart
     actual: no; loops are sometimes confused with hits, and serve spin types with each other
@@ -88,10 +92,14 @@ assertions:
     actual: no; tests for the API are still on the roadmap
     status: fail
     receipt: { repo: table-tennis-stroke-api, path: README.md, find: "- [ ] Tests for the API" }
+  - claim: A fine-tuned ResNet50 classifies road signs better than a CNN
+    actual: ResNet50 99.26% and CNN 97% on the German Traffic Sign Benchmark
+    status: pass
+    receipt: { repo: Traffic-Sign-Detector, path: README.md, find: "97% accuracy with a fine-tuned CNN model and an impressive 99.26% with a fine-tuned ResNet50 model" }
 failures:
   - title: A confident wrong answer is still a confident answer
     found: The softmax score is not calibrated, so a wrong prediction can come back with a very high score and look exactly like a right one.
-    fix: Not fixed here. It is documented as a limitation, and the Jev audit and jevcal are my follow-up work on measuring and correcting exactly this.
+    fix: Not fixed. It is documented as a limitation of the model.
     outcome: open
     receipt: { repo: table-tennis-stroke-api, path: README.md, find: "Confidence isn't calibrated" }
   - title: Look-alike strokes blur together
@@ -153,6 +161,16 @@ charts:
     bars:
       - { label: This model, value: 85.8, display: "85.8%", sub: "validation", tone: accent }
       - { label: Best earlier cited, value: 68.78, display: "68.78%", sub: "HCMUS, 2021", tone: muted }
+  - type: bars
+    title: Road sign accuracy by model
+    takeaway: The fine-tuned ResNet50 did better on road signs than the CNN.
+    caption: German Traffic Sign Benchmark. A separate project from the table-tennis model.
+    unit: "%"
+    max: 100
+    receipt: { repo: Traffic-Sign-Detector, path: README.md, find: "97% accuracy with a fine-tuned CNN model and an impressive 99.26% with a fine-tuned ResNet50 model" }
+    bars:
+      - { label: CNN, value: 97, display: "97%", tone: muted }
+      - { label: ResNet50, value: 99.26, display: "99.26%", tone: accent }
   - type: stack
     title: The 233 validation clips
     takeaway: 200 of 233 are right. The usual confusions are loops against hits, and serve spin types against each other.
@@ -168,16 +186,18 @@ charts:
 
 ## The problem
 
-Table tennis training is full of footage and short of labels. I wanted a model that names the stroke in a video clip, as a first step toward analysing a player's technique.
+Table tennis training is full of footage and short of labels. Our final-year team wanted a model that names the stroke in a video clip, as a first step toward analysing a player's technique.
 
 ## What I built
 
-My final-year project at FAST-NUCES. I fine-tuned VideoMAE, a Vision Transformer for video, on the MediaEval table-tennis dataset from the Université de Bordeaux: 50 GB of player-centred clips across 21 classes. Then I wrapped the model in a FastAPI service. Upload a clip and get back the stroke, a confidence score, the inference time and the top five classes. The weights are on the Hugging Face Hub, there is a Docker image, and an ONNX export runs on CPU.
+Our team fine-tuned VideoMAE, a Vision Transformer for video, on the MediaEval table-tennis dataset from the Université de Bordeaux: 50 GB of player-centred clips across 21 classes. I built the API that serves it, with an ONNX export and FastAPI. Upload a clip and get back the stroke, a confidence score, the inference time and the top five classes, in 1 to 2 seconds on a CPU.
+
+Separately, I fine-tuned ResNet50 to classify road signs from the German Traffic Sign Benchmark.
 
 ## How I tested it
 
-Validation accuracy on 233 clips: 85.8%, or 200 correct. I kept the best checkpoint by that score, so it is a validation number and not a separate test result, and the site says so wherever it appears.
+The video model reached 85.8% validation accuracy, 200 of 233 clips. The best checkpoint was kept by that score, so it is a validation number and not a separate test result. The road sign model reached 99.26%, against 97% for a CNN.
 
 ## What I would do next
 
-Add tests for the API, measure other camera angles, try pose estimation on the strokes the model confuses, and run jevcal on its confidence scores.
+Add tests for the API, measure other camera angles, and try pose estimation on the strokes the model confuses.

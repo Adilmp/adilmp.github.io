@@ -1,18 +1,21 @@
 ---
-title: Text-to-SQL Guardrails
+title: "Multilingual Text-to-SQL"
 shortName: sql-guard
 tagline: Ask a database in English, Arabic or Urdu without trusting the model that writes the SQL.
 role: "Built end to end: the pipeline, the guardrails and the evaluations."
-summary: A text-to-SQL pipeline for English, Arabic and Urdu that treats the model as untrusted input. Generated queries are parsed into a syntax tree, checked against the real schema and run in a read-only sandbox, and when one is rejected the model is shown why and tries again. Built, attacked and measured on a laptop CPU.
+summary: "My agent answers questions in English, Arabic and Urdu. It ran the correct query on 51 of 60 development questions and 16 of 24 harder, unseen ones."
+highlight: "85% development · 67% unseen"
 tier: flagship
-order: 1
+order: 2
 status: shipped
-stack: [Python, sqlglot, SQLite, FastAPI, Ollama, qwen2.5, pytest, uv, GitHub Actions]
+stack: ["FastAPI", "Qwen", "sqlglot", "Python", "SQLite", "Ollama", "pytest", "uv", "GitHub Actions"]
 repos:
   - name: text-to-sql-guardrails
     ref: dae1de376ba833da88455e2a10bfa5a1f0c0650d
     role: primary
 links:
+  - label: "Code"
+    url: https://github.com/Adilmp/text-to-sql-guardrails
   - label: Full results
     url: https://github.com/Adilmp/text-to-sql-guardrails/blob/dae1de376ba833da88455e2a10bfa5a1f0c0650d/docs/results.md
   - label: Design decisions
@@ -32,10 +35,6 @@ headline:
     label: held-out accuracy
     note: 16 of 24 hard questions written before any tuning and run once; the previous pipeline got 7
     receipt: { repo: text-to-sql-guardrails, path: README.md, find: "**66.7%** (16/24)" }
-  - value: "439"
-    label: tests, all offline
-    note: about 10 seconds, run in CI on Python 3.10 to 3.12
-    receipt: { repo: text-to-sql-guardrails, path: README.md, find: "439, all offline in ~10 s" }
 assertions:
   - claim: Hard multi-table questions work
     expected: most of them
@@ -270,6 +269,8 @@ A pipeline that treats the model as untrusted input. The generated query is pars
 Every language shares one prompt that lists how the tables join and what business terms mean, such as revenue being the price actually charged. Urdu is told apart from Arabic by its letters. The answer leads with one line in the question's language and the plain steps behind it, both built from the result rather than written by the model. Follow-up questions carry the earlier exchange, and a short curated list of ambiguous terms makes the system ask back before guessing.
 
 ## How I tested it
+
+The test results, charts and failures on this page are pinned to commit dae1de3, an earlier version of the repo. Role permissions and personal data masking came after it, so they are not part of these results. The code link opens the current version.
 
 Four suites on a local CPU with Ollama. A development suite of 20 questions in each of three languages, where the prompt was tuned. A held-out suite of eight hard questions in each language, written before any tuning and run once. A follow-up suite of two-turn conversations. Seven adversarial prompts. A regression gate compares every new run with the committed one, question by question, and the previous pipeline was run on the same suites so the comparison is fair.
 

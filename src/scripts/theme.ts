@@ -1,20 +1,33 @@
-// Colour theme toggle. The site opens on the light comic page; the visitor can switch to dark.
-
-export {}; // makes this file a module so its top-level names stay private
 const root = document.documentElement;
 
-function current(): 'light' | 'dark' {
-  const set = root.dataset.theme;
-  if (set === 'light' || set === 'dark') return set;
-  return 'light';
+function setupToggle(id: string, setting: 'theme' | 'pixel', enabled: string, disabled: string) {
+  const button = document.getElementById(id);
+  if (!button) return;
+
+  const sync = () => {
+    const active = root.dataset[setting] === enabled;
+    button.setAttribute('aria-pressed', String(active));
+    if (setting === 'theme') {
+      button.title = active ? 'Switch to sunset' : 'Switch to night';
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', active ? '#1d1915' : '#fdf5e8');
+    } else {
+      button.querySelector('span')!.textContent = active ? 'Comic mode' : 'Pixel mode';
+    }
+  };
+
+  sync();
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    const next = root.dataset[setting] === enabled ? disabled : enabled;
+    root.dataset[setting] = next;
+    sync();
+    try {
+      localStorage.setItem(setting, next);
+    } catch {
+      // The controls still work when the browser blocks storage.
+    }
+  });
 }
 
-document.getElementById('theme-toggle')?.addEventListener('click', () => {
-  const next = current() === 'dark' ? 'light' : 'dark';
-  root.dataset.theme = next;
-  try {
-    localStorage.setItem('theme', next);
-  } catch {
-    // Storage can be blocked (private windows); the choice just won't persist.
-  }
-});
+setupToggle('theme-toggle', 'theme', 'dark', 'light');
+setupToggle('art-toggle', 'pixel', 'on', 'off');

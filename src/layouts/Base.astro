@@ -1,14 +1,6 @@
 ---
-import '@fontsource/bangers/latin-400.css';
-import '@fontsource/oswald/latin-500.css';
-import '@fontsource/oswald/latin-600.css';
-import '@fontsource/oswald/latin-700.css';
-import '@fontsource/barlow/latin-400.css';
-import '@fontsource/barlow/latin-500.css';
-import '@fontsource/barlow/latin-600.css';
-import '@fontsource/barlow/latin-700.css';
-import '@fontsource/permanent-marker/latin-400.css';
 import '../styles/global.css';
+import '../styles/sea.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site.ts';
@@ -19,9 +11,8 @@ interface Props {
   description?: string;
   image?: string;
   jsonLd?: Record<string, unknown>;
-  receipts?: number;
 }
-const { title = site.title, description = site.description, image = '/og/home.png', jsonLd, receipts } = Astro.props;
+const { title = site.title, description = site.description, image = '/og/home.png', jsonLd } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
@@ -34,7 +25,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
-    <meta name="theme-color" content="#f4e8c8" />
+    <meta name="theme-color" content="#fdf5e8" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={title} />
@@ -53,6 +44,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
       try {
         var t = localStorage.getItem('theme');
         if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        if (localStorage.getItem("pixel") === "on") document.documentElement.dataset.pixel = "on";
       } catch (e) {}
     </script>
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
@@ -63,7 +55,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <main id="main">
       <slot />
     </main>
-    <Footer receipts={receipts} />
+    <Footer />
     <script>
       import '../scripts/theme.ts';
       import '../scripts/filters.ts';
